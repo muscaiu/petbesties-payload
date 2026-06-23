@@ -2,6 +2,7 @@ import { Categories } from '@/components/layout/search/Categories'
 import { FilterList } from '@/components/layout/search/filter'
 import { sorting } from '@/lib/constants'
 import { Search } from '@/components/Search'
+import { Cart } from '@/components/Cart'
 import React, { Suspense } from 'react'
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
@@ -33,6 +34,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
               <a className="rounded-full border-2 border-[#21312a] bg-[#ffcf4a] px-4 py-2 shadow-[3px_3px_0_#21312a] transition hover:-translate-y-0.5" href="/shop">
                 Shop All
               </a>
+              <Cart />
             </nav>
           </div>
         </header>

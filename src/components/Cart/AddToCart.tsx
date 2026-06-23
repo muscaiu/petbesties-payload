@@ -97,10 +97,9 @@ export function AddToCart({ product }: Props) {
   return (
     <Button
       aria-label="Add to cart"
-      variant={'outline'}
-      className={clsx({
-        'hover:opacity-90': true,
-      })}
+      className={clsx(
+        'w-full rounded-full border-4 border-[#21312a] bg-[#fd6f4f] px-7 py-6 text-lg font-black text-white shadow-[6px_6px_0_#21312a] transition hover:-translate-y-1 hover:bg-[#e95f42]',
+      )}
       disabled={disabled || isLoading}
       onClick={addToCart}
       type="submit"

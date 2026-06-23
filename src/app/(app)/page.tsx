@@ -3,6 +3,7 @@ import {
   fetchPublishedProducts,
   plainTextFromRichText,
 } from '@/utilities/cms'
+import { Cart } from '@/components/Cart'
 
 export const dynamic = 'force-dynamic'
 
@@ -146,6 +147,7 @@ export default async function PetBestiesHomePage() {
             >
               Contact
             </a>
+            <Cart />
           </nav>
         </div>
       </header>

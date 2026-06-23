@@ -52,10 +52,13 @@ export function ProductDescription({ product }: { product: Product }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
-        <h1 className="text-2xl font-medium">{product.title}</h1>
-        <div className="uppercase font-mono">
+    <div className="flex flex-col gap-6 text-[#21312a]">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <p className="mb-2 text-xs font-black uppercase tracking-[0.22em] text-[#fd6f4f]">Besties pick</p>
+          <h1 className="text-4xl font-black tracking-[-0.05em]">{product.title}</h1>
+        </div>
+        <div className="rounded-full border-2 border-[#21312a] bg-[#ffcf4a] px-4 py-2 font-black shadow-[3px_3px_0_#21312a]">
           {hasVariants ? (
             <Price highestAmount={highestAmount} lowestAmount={lowestAmount} />
           ) : (
@@ -64,19 +67,19 @@ export function ProductDescription({ product }: { product: Product }) {
         </div>
       </div>
       {product.description ? (
-        <RichText className="" data={product.description} enableGutter={false} />
+        <RichText className="font-semibold leading-7 text-[#415249]" data={product.description} enableGutter={false} />
       ) : null}
-      <hr />
+      <hr className="border-[#21312a]/20" />
       {hasVariants && (
         <>
           <Suspense fallback={null}>
             <VariantSelector product={product} />
           </Suspense>
 
-          <hr />
+          <hr className="border-[#21312a]/20" />
         </>
       )}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between rounded-2xl bg-white p-4">
         <Suspense fallback={null}>
           <StockIndicator product={product} />
         </Suspense>

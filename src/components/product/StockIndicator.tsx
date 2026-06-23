@@ -44,7 +44,7 @@ export const StockIndicator: React.FC<Props> = ({ product }) => {
   }
 
   return (
-    <div className="uppercase font-mono text-sm font-medium text-gray-500">
+    <div className="text-sm font-black uppercase tracking-[0.18em] text-[#6b746f]">
       {stockQuantity < 10 && stockQuantity > 0 && <p>Only {stockQuantity} left in stock</p>}
       {(stockQuantity === 0 || !stockQuantity) && <p>Out of stock</p>}
     </div>

@@ -4,12 +4,11 @@ import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { GridTileImage } from '@/components/Grid/tile'
 import { Gallery } from '@/components/product/Gallery'
 import { ProductDescription } from '@/components/product/ProductDescription'
+import { Cart } from '@/components/Cart'
 import { fetchProductBySlug, plainTextFromRichText } from '@/utilities/cms'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React, { Suspense } from 'react'
-import { Button } from '@/components/ui/button'
-import { ChevronLeftIcon } from 'lucide-react'
 import { Metadata } from 'next'
 
 type Args = {
@@ -115,28 +114,61 @@ export default async function ProductPage({ params }: Args) {
         }}
         type="application/ld+json"
       />
-      <div className="container pt-8 pb-8">
-        <Button asChild variant="ghost" className="mb-4">
-          <Link href="/shop">
-            <ChevronLeftIcon />
-            All products
-          </Link>
-        </Button>
-        <div className="flex flex-col gap-12 rounded-lg border p-8 md:py-12 lg:flex-row lg:gap-8 bg-primary-foreground">
-          <div className="h-full w-full basis-full lg:basis-1/2">
-            <Suspense
-              fallback={
-                <div className="relative aspect-square h-full max-h-[550px] w-full overflow-hidden" />
-              }
-            >
-              {Boolean(gallery?.length) && <Gallery gallery={gallery} />}
-            </Suspense>
-          </div>
-
-          <div className="basis-full lg:basis-1/2">
-            <ProductDescription product={product} />
-          </div>
+      <div className="min-h-screen bg-[#fff8ed] text-[#21312a]">
+        <div className="bg-[#fd6f4f] px-4 py-3 text-center text-sm font-black uppercase tracking-[0.2em] text-white">
+          Free shipping on orders over €49 — treats, toys, beds & bestie-approved essentials
         </div>
+
+        <header className="sticky top-0 z-30 border-b-4 border-[#21312a] bg-[#fff8ed]/95 backdrop-blur">
+          <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-5 md:flex-row md:items-center md:justify-between">
+            <Link className="group flex items-center gap-3" href="/">
+              <span className="grid size-14 place-items-center rounded-full border-4 border-[#21312a] bg-[#ffcf4a] text-3xl shadow-[5px_5px_0_#21312a] transition group-hover:-translate-y-0.5">
+                🐾
+              </span>
+              <span>
+                <span className="block text-3xl font-black tracking-tight">BESTIES</span>
+                <span className="block text-sm font-bold uppercase tracking-[0.25em] text-[#fd6f4f]">
+                  A pet&apos;s favorite place
+                </span>
+              </span>
+            </Link>
+
+            <nav className="flex flex-wrap items-center gap-3 text-sm font-black uppercase tracking-wider">
+              <Link className="rounded-full border-2 border-[#21312a] bg-white px-4 py-2 shadow-[3px_3px_0_#21312a] transition hover:-translate-y-0.5 hover:bg-[#ffcf4a]" href="/">
+                Home
+              </Link>
+              <Link className="rounded-full border-2 border-[#21312a] bg-[#ffcf4a] px-4 py-2 shadow-[3px_3px_0_#21312a] transition hover:-translate-y-0.5" href="/shop">
+                Shop All
+              </Link>
+              <Cart />
+            </nav>
+          </div>
+        </header>
+
+        <main className="container py-10 md:py-14">
+          <Link
+            className="mb-6 inline-flex rounded-full border-2 border-[#21312a] bg-white px-4 py-2 text-sm font-black uppercase tracking-wider shadow-[3px_3px_0_#21312a] transition hover:-translate-y-0.5 hover:bg-[#ffcf4a]"
+            href="/shop"
+          >
+            ← All products
+          </Link>
+
+          <div className="flex flex-col gap-10 rounded-[2rem] border-4 border-[#21312a] bg-white p-5 shadow-[10px_10px_0_#21312a] md:p-8 lg:flex-row lg:gap-10">
+            <div className="h-full w-full basis-full lg:basis-1/2">
+              <Suspense
+                fallback={
+                  <div className="relative aspect-square h-full max-h-[550px] w-full overflow-hidden rounded-[2rem] bg-[#fff1c7]" />
+                }
+              >
+                {Boolean(gallery?.length) && <Gallery gallery={gallery} />}
+              </Suspense>
+            </div>
+
+            <div className="basis-full rounded-[2rem] bg-[#fff8ed] p-5 lg:basis-1/2 lg:p-7">
+              <ProductDescription product={product} />
+            </div>
+          </div>
+        </main>
       </div>
 
       {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : <></>}
