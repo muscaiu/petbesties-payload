@@ -4,9 +4,7 @@ import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { GridTileImage } from '@/components/Grid/tile'
 import { Gallery } from '@/components/product/Gallery'
 import { ProductDescription } from '@/components/product/ProductDescription'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
-import { draftMode } from 'next/headers'
+import { fetchProductBySlug, plainTextFromRichText } from '@/utilities/cms'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React, { Suspense } from 'react'
@@ -34,7 +32,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const seoImage = metaImage || (gallery.length ? (gallery[0]?.image as Media) : undefined)
 
   return {
-    description: product.meta?.description || '',
+    description: plainTextFromRichText(product.description) || product.meta?.description || '',
     openGraph: seoImage?.url
       ? {
           images: [
@@ -96,7 +94,7 @@ export default async function ProductPage({ params }: Args) {
     name: product.title,
     '@context': 'https://schema.org',
     '@type': 'Product',
-    description: product.description,
+    description: plainTextFromRichText(product.description) || product.meta?.description,
     image: metaImage?.url,
     offers: {
       '@type': 'AggregateOffer',
@@ -183,36 +181,5 @@ function RelatedProducts({ products }: { products: Product[] }) {
 }
 
 const queryProductBySlug = async ({ slug }: { slug: string }) => {
-  const { isEnabled: draft } = await draftMode()
-
-  const payload = await getPayload({ config: configPromise })
-
-  const result = await payload.find({
-    collection: 'products',
-    depth: 3,
-    draft,
-    limit: 1,
-    overrideAccess: draft,
-    pagination: false,
-    where: {
-      and: [
-        {
-          slug: {
-            equals: slug,
-          },
-        },
-        ...(draft ? [] : [{ _status: { equals: 'published' } }]),
-      ],
-    },
-    populate: {
-      variants: {
-        title: true,
-        priceInUSD: true,
-        inventory: true,
-        options: true,
-      },
-    },
-  })
-
-  return result.docs?.[0] || null
+  return fetchProductBySlug(slug, 3)
 }

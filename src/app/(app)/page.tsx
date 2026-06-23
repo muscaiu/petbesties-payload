@@ -1,5 +1,8 @@
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import {
+  fetchCategories,
+  fetchPublishedProducts,
+  plainTextFromRichText,
+} from '@/utilities/cms'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,101 +29,74 @@ type StoreCategory = {
   href: string
 }
 
-const fallbackCategories: StoreCategory[] = [
-  { title: 'Dogs', emoji: '🐶', color: 'bg-[#ffe5b8]', href: '/shop?category=dogs' },
-  { title: 'Cats', emoji: '🐱', color: 'bg-[#ffd6e8]', href: '/shop?category=cats' },
-  { title: 'Birds', emoji: '🦜', color: 'bg-[#d8f5ff]', href: '/shop?category=birds' },
-  { title: 'Fish', emoji: '🐠', color: 'bg-[#d7f7ec]', href: '/shop?category=fish' },
-  { title: 'Small Animals', emoji: '🐹', color: 'bg-[#eee2ff]', href: '/shop?category=small-animals' },
-  { title: 'Reptiles', emoji: '🦎', color: 'bg-[#e7f9c9]', href: '/shop?category=reptiles' },
-]
 
-const fallbackProducts: StoreProduct[] = [
-  {
-    id: 'demo-1',
-    title: 'Crunchy Dog Treat Mix',
-    description: 'Training-size bites with chicken, pumpkin, and happy-tail energy.',
-    price: '€8.90',
-    badge: '50% OFF',
-    emoji: '🦴',
-    category: 'Dogs',
-  },
-  {
-    id: 'demo-2',
-    title: 'Cloud Nap Cat Bed',
-    description: 'A soft donut bed for cats who believe every room belongs to them.',
-    price: '€34.00',
-    badge: 'Best Seller',
-    emoji: '🛏️',
-    category: 'Cats',
-  },
-  {
-    id: 'demo-3',
-    title: 'Tropical Fish Flakes',
-    description: 'Bright, clean flakes made for everyday feeding and clear water.',
-    price: '€6.50',
-    emoji: '🐟',
-    category: 'Fish',
-  },
-  {
-    id: 'demo-4',
-    title: 'Adventure Harness',
-    description: 'Adjustable everyday harness with padded straps and a safe clip.',
-    price: '€22.00',
-    badge: 'New',
-    emoji: '🦮',
-    category: 'Dogs',
-  },
-]
+const categoryStyles: Record<string, Pick<StoreCategory, 'emoji' | 'color'>> = {
+  birds: { emoji: '🦜', color: 'bg-[#d8f5ff]' },
+  cats: { emoji: '🐱', color: 'bg-[#ffd6e8]' },
+  dogs: { emoji: '🐶', color: 'bg-[#ffe5b8]' },
+  fish: { emoji: '🐠', color: 'bg-[#d7f7ec]' },
+  reptiles: { emoji: '🦎', color: 'bg-[#e7f9c9]' },
+  'small-animals': { emoji: '🐹', color: 'bg-[#eee2ff]' },
+}
+
+function categoryKey(value: unknown): string {
+  return String(value || '').toLowerCase().replace(/\s+/g, '-')
+}
+
 
 async function getStoreData() {
   try {
-    const payload = await getPayload({ config: configPromise })
-
     const [categoryResult, productResult] = await Promise.all([
-      payload.find({ collection: 'categories', limit: 12, depth: 0 }),
-      payload.find({ collection: 'products', limit: 8, depth: 1 }),
+      fetchCategories(12),
+      fetchPublishedProducts(8, 1),
     ])
 
-    const payloadCategories = categoryResult.docs.map((category: any, index) => {
-      const fallback = fallbackCategories[index % fallbackCategories.length]
+    const payloadCategories = categoryResult.docs.map((category: any) => {
+      const key = categoryKey(category.slug || category.title)
+      const style = categoryStyles[key] || { emoji: '🐾', color: 'bg-[#fff1c7]' }
+
       return {
-        title: category.title || fallback.title,
-        emoji: fallback.emoji,
-        color: fallback.color,
-        href: `/shop?category=${category.slug || category.title || fallback.title}`,
+        title: category.title || 'Pet category',
+        emoji: style.emoji,
+        color: style.color,
+        href: `/shop?category=${category.id}`,
       }
     })
 
     const payloadProducts = productResult.docs.map((product: any, index) => {
-      const fallback = fallbackProducts[index % fallbackProducts.length]
       const category = Array.isArray(product.categories) && product.categories[0]
-      const categoryTitle = typeof category === 'object' ? category.title : fallback.category
-      const price = product.price ?? product.basePrice ?? product.variants?.[0]?.price
+      const categoryTitle = typeof category === 'object' ? category.title : 'Pet supplies'
+      const style = categoryStyles[categoryKey(category?.slug || categoryTitle)] || {
+        emoji: '🐾',
+        color: 'bg-[#fff1c7]',
+      }
+      const price = product.priceInUSD ?? product.price ?? product.basePrice ?? product.variants?.[0]?.price
 
       return {
         id: product.id,
-        title: product.title || fallback.title,
+        title: product.title || 'Untitled product',
         description:
-          product.description || product.meta?.description || fallback.description,
-        price: typeof price === 'number' ? `€${(price / 100).toFixed(2)}` : fallback.price,
-        badge: index === 0 ? 'CMS Product' : fallback.badge,
-        emoji: fallback.emoji,
-        category: categoryTitle || fallback.category,
+          plainTextFromRichText(product.description) ||
+          product.meta?.description ||
+          'Product details are managed in Payload CMS.',
+        price: typeof price === 'number' ? `€${(price / 100).toFixed(2)}` : 'View price',
+        badge: index === 0 ? 'CMS Product' : undefined,
+        emoji: style.emoji,
+        category: categoryTitle,
         slug: product.slug,
       }
     })
 
     return {
-      categories: payloadCategories.length ? payloadCategories : fallbackCategories,
-      products: payloadProducts.length ? payloadProducts : fallbackProducts,
-      source: payloadProducts.length ? 'Payload CMS' : 'demo fallback',
+      categories: payloadCategories,
+      products: payloadProducts,
+      source: payloadProducts.length ? 'Payload CMS' : 'CMS empty',
     }
   } catch (_error) {
     return {
-      categories: fallbackCategories,
-      products: fallbackProducts,
-      source: 'demo fallback',
+      categories: [],
+      products: [],
+      source: 'CMS unavailable',
     }
   }
 }
@@ -149,15 +125,27 @@ export default async function PetBestiesHomePage() {
           </a>
 
           <nav className="flex flex-wrap items-center gap-3 text-sm font-black uppercase tracking-wider">
-            {['Shop All', 'Dogs', 'Cats', 'Birds', 'Fish', 'Contact'].map((item) => (
+            <a
+              className="rounded-full border-2 border-[#21312a] bg-white px-4 py-2 shadow-[3px_3px_0_#21312a] transition hover:-translate-y-0.5 hover:bg-[#ffcf4a]"
+              href="/shop"
+            >
+              Shop All
+            </a>
+            {categories.slice(0, 4).map((category) => (
               <a
                 className="rounded-full border-2 border-[#21312a] bg-white px-4 py-2 shadow-[3px_3px_0_#21312a] transition hover:-translate-y-0.5 hover:bg-[#ffcf4a]"
-                href={item === 'Contact' ? '/contact' : '/shop'}
-                key={item}
+                href={category.href}
+                key={category.title}
               >
-                {item}
+                {category.title}
               </a>
             ))}
+            <a
+              className="rounded-full border-2 border-[#21312a] bg-white px-4 py-2 shadow-[3px_3px_0_#21312a] transition hover:-translate-y-0.5 hover:bg-[#ffcf4a]"
+              href="/contact"
+            >
+              Contact
+            </a>
           </nav>
         </div>
       </header>
@@ -167,7 +155,7 @@ export default async function PetBestiesHomePage() {
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 md:grid-cols-[1.05fr_0.95fr] md:py-24">
             <div>
               <p className="mb-5 inline-flex rounded-full border-2 border-[#21312a] bg-white px-4 py-2 text-sm font-black uppercase tracking-[0.2em] shadow-[4px_4px_0_#21312a]">
-                🐕 Deal of the week: 50% off dog treats
+                🐾 Fresh bestie-approved picks from the CMS
               </p>
               <h1 className="max-w-3xl text-6xl font-black leading-[0.9] tracking-[-0.06em] text-[#21312a] md:text-8xl">
                 Welcome to our pet supply shop
@@ -247,9 +235,9 @@ export default async function PetBestiesHomePage() {
         <section className="border-y-4 border-[#21312a] bg-[#21312a] px-5 py-14 text-white">
           <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-[0.75fr_1.25fr] md:items-center">
             <div className="rounded-[2rem] border-4 border-white bg-[#fd6f4f] p-8 shadow-[8px_8px_0_#ffcf4a]">
-              <p className="text-sm font-black uppercase tracking-[0.25em]">Deal of the week</p>
-              <h2 className="mt-3 text-5xl font-black tracking-[-0.05em]">50% OFF</h2>
-              <p className="mt-3 text-2xl font-black">on dog treats</p>
+              <p className="text-sm font-black uppercase tracking-[0.25em]">CMS picks</p>
+              <h2 className="mt-3 text-5xl font-black tracking-[-0.05em]">Fresh finds</h2>
+              <p className="mt-3 text-2xl font-black">from your product catalog</p>
               <a className="mt-6 inline-flex rounded-full border-4 border-white bg-[#ffcf4a] px-6 py-3 font-black text-[#21312a]" href="/shop">
                 Shop Now
               </a>

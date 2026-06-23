@@ -1,7 +1,6 @@
 import { Grid } from '@/components/Grid'
 import { ProductGridItem } from '@/components/ProductGridItem'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { fetchPublishedProducts, productMatchesCategory, productMatchesSearch } from '@/utilities/cms'
 import React from 'react'
 
 export const metadata = {
@@ -17,61 +16,19 @@ type Props = {
 
 export default async function ShopPage({ searchParams }: Props) {
   const { q: searchValue, sort, category } = await searchParams
-  const payload = await getPayload({ config: configPromise })
+  const allProducts = await fetchPublishedProducts(100, 2)
+  const docs = allProducts.docs
+    .filter((product) => productMatchesSearch(product, searchValue))
+    .filter((product) => productMatchesCategory(product, category))
 
-  const products = await payload.find({
-    collection: 'products',
-    draft: false,
-    overrideAccess: false,
-    select: {
-      title: true,
-      slug: true,
-      gallery: true,
-      categories: true,
-      priceInUSD: true,
-    },
-    ...(sort ? { sort } : { sort: 'title' }),
-    ...(searchValue || category
-      ? {
-          where: {
-            and: [
-              {
-                _status: {
-                  equals: 'published',
-                },
-              },
-              ...(searchValue
-                ? [
-                    {
-                      or: [
-                        {
-                          title: {
-                            like: searchValue,
-                          },
-                        },
-                        {
-                          description: {
-                            like: searchValue,
-                          },
-                        },
-                      ],
-                    },
-                  ]
-                : []),
-              ...(category
-                ? [
-                    {
-                      categories: {
-                        contains: category,
-                      },
-                    },
-                  ]
-                : []),
-            ],
-          },
-        }
-      : {}),
+  docs.sort((a, b) => {
+    if (sort === 'priceInUSD') return (a.priceInUSD || 0) - (b.priceInUSD || 0)
+    if (sort === '-priceInUSD') return (b.priceInUSD || 0) - (a.priceInUSD || 0)
+    if (sort === '-createdAt') return String(b.createdAt).localeCompare(String(a.createdAt))
+    return String(a.title || '').localeCompare(String(b.title || ''))
   })
+
+  const products = { ...allProducts, docs, totalDocs: docs.length }
 
   const resultsText = products.docs.length > 1 ? 'results' : 'result'
 

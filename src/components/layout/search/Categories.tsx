@@ -1,18 +1,11 @@
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 import clsx from 'clsx'
 import React, { Suspense } from 'react'
 
-import { FilterList } from './filter'
 import { CategoryItem } from './Categories.client'
+import { fetchCategories } from '@/utilities/cms'
 
 async function CategoryList() {
-  const payload = await getPayload({ config: configPromise })
-
-  const categories = await payload.find({
-    collection: 'categories',
-    sort: 'title',
-  })
+  const categories = await fetchCategories()
 
   return (
     <div>

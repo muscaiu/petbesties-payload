@@ -40,7 +40,7 @@ export function FilterItemDropdown({ list }: { list: ListItem[] }) {
   return (
     <div className="relative" ref={ref}>
       <div
-        className="flex w-full items-center justify-between rounded border border-black/30 px-4 py-2 text-sm dark:border-white/30"
+        className="flex w-full items-center justify-between rounded-full border-2 border-[#21312a] bg-white px-4 py-2 text-sm font-black text-[#21312a] shadow-[3px_3px_0_#21312a]"
         onClick={() => {
           setOpenSelect(!openSelect)
         }}
@@ -50,7 +50,7 @@ export function FilterItemDropdown({ list }: { list: ListItem[] }) {
       </div>
       {openSelect && (
         <div
-          className="absolute z-40 w-full rounded-b-md bg-white p-4 shadow-md dark:bg-black"
+          className="absolute z-40 w-full rounded-2xl border-2 border-[#21312a] bg-white p-4 text-[#21312a] shadow-[4px_4px_0_#21312a]"
           onClick={() => {
             setOpenSelect(false)
           }}

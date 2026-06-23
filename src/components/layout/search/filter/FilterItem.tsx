@@ -41,21 +41,22 @@ function SortFilterItem({ item }: { item: SortFilterItemType }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const active = searchParams.get('sort') === item.slug
-  const q = searchParams.get('q')
-  const href = createUrl(
-    pathname,
-    new URLSearchParams({
-      ...(q && { q }),
-      ...(item.slug && item.slug.length && { sort: item.slug }),
-    }),
-  )
+  const newParams = new URLSearchParams(searchParams.toString())
+
+  if (item.slug) {
+    newParams.set('sort', item.slug)
+  } else {
+    newParams.delete('sort')
+  }
+
+  const href = createUrl(pathname, newParams)
   const DynamicTag = active ? 'p' : Link
 
   return (
-    <li className="mt-2 flex text-sm text-black dark:text-white" key={item.title}>
+    <li className="mt-2 flex text-sm font-black text-[#21312a]" key={item.title}>
       <DynamicTag
-        className={clsx('w-full hover:underline hover:underline-offset-4', {
-          'underline underline-offset-4': active,
+        className={clsx('w-full rounded-full px-3 py-1 transition hover:bg-[#ffcf4a] hover:underline hover:underline-offset-4', {
+          'bg-[#ffcf4a] underline decoration-[#fd6f4f] decoration-4 underline-offset-4': active,
         })}
         href={href}
         prefetch={!active ? false : undefined}

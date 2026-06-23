@@ -1,3 +1,4 @@
+import type { CMSCategory } from '@/utilities/cms'
 import type { Product, Variant } from '@/payload-types'
 
 import Link from 'next/link'
@@ -7,7 +8,21 @@ import { Media } from '@/components/Media'
 import { Price } from '@/components/Price'
 
 type Props = {
-  product: Partial<Product>
+  product: Partial<Product> & { categories?: CMSCategory[] | (string | number)[] | null }
+}
+
+function categoryEmoji(product: Props['product']) {
+  const firstCategory = Array.isArray(product.categories) ? product.categories[0] : undefined
+  const label =
+    typeof firstCategory === 'object'
+      ? String(firstCategory.slug || firstCategory.title || '')
+      : String(firstCategory || '')
+
+  if (/dog/i.test(label)) return '🐶'
+  if (/cat/i.test(label)) return '🐱'
+  if (/bird|parrot/i.test(label)) return '🦜'
+  if (/fish/i.test(label)) return '🐠'
+  return '🐾'
 }
 
 export const ProductGridItem: React.FC<Props> = ({ product }) => {
@@ -33,26 +48,31 @@ export const ProductGridItem: React.FC<Props> = ({ product }) => {
     gallery?.[0]?.image && typeof gallery[0]?.image !== 'string' ? gallery[0]?.image : false
 
   return (
-    <Link className="relative inline-block h-full w-full group" href={`/products/${product.slug}`}>
+    <Link
+      className="group relative inline-block h-full w-full rounded-[2rem] border-4 border-[#21312a] bg-white p-4 shadow-[6px_6px_0_#21312a] transition hover:-translate-y-1"
+      href={`/products/${product.slug}`}
+    >
       {image ? (
         <Media
-          className={clsx(
-            'relative aspect-square object-cover border rounded-2xl p-8 bg-primary-foreground',
-          )}
+          className={clsx('relative aspect-square overflow-hidden rounded-[1.5rem] bg-[#fff1c7]')}
           height={80}
-          imgClassName={clsx('h-full w-full object-cover rounded-2xl', {
-            'transition duration-300 ease-in-out group-hover:scale-102': true,
+          imgClassName={clsx('h-full w-full object-cover rounded-[1.5rem]', {
+            'transition duration-300 ease-in-out group-hover:scale-105': true,
           })}
           resource={image}
           width={80}
         />
-      ) : null}
+      ) : (
+        <div className="grid aspect-square place-items-center rounded-[1.5rem] bg-[#fff1c7] text-7xl transition group-hover:scale-[1.02]">
+          <span className="transition group-hover:rotate-6">{categoryEmoji(product)}</span>
+        </div>
+      )}
 
-      <div className="font-mono text-primary/50 group-hover:text-primary flex justify-between items-center mt-4">
-        <div>{title}</div>
+      <div className="mt-4 flex items-start justify-between gap-3 text-[#21312a]">
+        <div className="font-black leading-tight tracking-[-0.03em]">{title}</div>
 
         {typeof price === 'number' && (
-          <div className="">
+          <div className="shrink-0 rounded-full border-2 border-[#21312a] bg-[#ffcf4a] px-3 py-1 text-sm font-black shadow-[3px_3px_0_#21312a]">
             <Price amount={price} />
           </div>
         )}
